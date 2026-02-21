@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Feedback System</title>
+</head>
+<body>
+
+  <h2>Submit Feedback</h2>
+
+  <form id="feedbackForm">
+    <input type="text" id="studentName" placeholder="Student Name" required><br><br>
+    <input type="text" id="subject" placeholder="Subject" required><br><br>
+    <input type="number" id="rating" placeholder="Rating (1-5)" required><br><br>
+    <textarea id="comments" placeholder="Comments"></textarea><br><br>
+    <button type="submit">Submit</button>
+  </form>
+
+  <h2>All Feedback</h2>
+  <ul id="feedbackList"></ul>
+
+<script>
+const form = document.getElementById("feedbackForm");
+const feedbackList = document.getElementById("feedbackList");
+
+// Submit Feedback
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const data = {
+    studentName: document.getElementById("studentName").value,
+    subject: document.getElementById("subject").value,
+    rating: document.getElementById("rating").value,
+    comments: document.getElementById("comments").value
+  };
+
+  await fetch("/addFeedback", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+
+  alert("Feedback Submitted!");
+  loadFeedback();
+});
+
+// Load Feedback
+async function loadFeedback() {
+  const res = await fetch("/feedbacks");
+  const data = await res.json();
+
+  feedbackList.innerHTML = "";
+  data.forEach(item => {
+    const li = document.createElement("li");
+    li.innerText = `${item.studentName} - ${item.subject} - Rating: ${item.rating}`;
+    feedbackList.appendChild(li);
+  });
+}
+
+loadFeedback();
+</script>
+
+</body>
+</html>
